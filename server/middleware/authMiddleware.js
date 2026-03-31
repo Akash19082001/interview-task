@@ -1,0 +1,28 @@
+const jwt = require("jsonwebtoken");
+
+module.exports = (req, res, next) => {
+  try {
+    const header = req.headers.authorization;
+
+    if (!header) {
+      console.log("❌ No Authorization Header");
+      return res.status(401).json({ msg: "No token" });
+    }
+
+    if (!header.startsWith("Bearer ")) {
+      console.log("❌ Invalid Token Format:", header);
+      return res.status(401).json({ msg: "Invalid format" });
+    }
+
+    const token = header.split(" ")[1];
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    req.user = decoded;
+
+    next();
+  } catch (err) {
+    console.log("❌ Token Error:", err.message);
+    return res.status(401).json({ msg: "Invalid token" });
+  }
+};
